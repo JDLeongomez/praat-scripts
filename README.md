@@ -16,6 +16,7 @@ Juan David Leongómez [![ORCID](https://img.shields.io/badge/ORCID-0000--0002--0
 | [`extract_f0_formants.praat`](#extract_f0_formantspraat) | General-purpose batch extraction of duration, $f_0$, formants, and formant dispersion from a folder of `.wav` files |
 | [`extract_formants_IDS.praat`](#extract_formants_idspraat) | Extract $f_0$ and formant summary statistics from a folder of IDS `.wav` files |
 | [`IDS_manipulation.praat`](#ids_manipulationpraat) | Generate 8 factorial acoustic manipulations ($f_0$ mean × $f_0$ SD × formants) from a single recording |
+| [`IDS_manipulation_v2/`](#ids_manipulation_v2praat) | Version 2: 9 files per recording (8 factorial cells + a centre point), loudness-equalised, with batch mode and a source diagnostic |
 
 See [How to cite](#how-to-cite) before using any of these scripts in published work.
 
@@ -110,6 +111,8 @@ Extracts $f_0$ (mean and SD) and formant frequencies (F1–F4) summary statistic
 
 Generates all 8 combinations of a 2 ($f_0$ mean: High/Low) × 2 ($f_0$ SD: High/Low) × 2 (formant frequencies: High/Low) factorial design from a single IDS recording. Each manipulated file is saved as a `.wav`, and a verification report with pre- and post-manipulation acoustic values is saved as a `.txt` file.
 
+A newer version is available as [`IDS_manipulation_v2.praat`](#ids_manipulation_v2praat). It produces nine files per recording (the eight factorial cells plus a centre point). This v1 script is kept unchanged.
+
 Manipulation magnitudes are set to 1 × the between-speaker SD of IDS acoustics in female speakers reported by Hilton et al. (2022, *Nature Human Behaviour*; *n* = 21 societies):
 
 | Parameter | Offset | Default |
@@ -154,6 +157,65 @@ Manipulation magnitudes are set to 1 × the between-speaker SD of IDS acoustics 
 
 ---
 
+## `IDS_manipulation_v2.praat`
+
+Version 2.0 (2026-12-02) of the IDS manipulation, in the folder [`IDS_manipulation_v2/`](IDS_manipulation_v2/). It resynthesises a single IDS recording into a 2 ($f_0$ mean) × 2 ($f_0$ SD) × 2 (formant frequencies) factorial design plus a centre point. Each recording gives 9 `.wav` files, a `.txt` verification report and a `.csv` table. A batch wrapper processes a whole folder, runs a diagnostic of each source recording, and writes `source_diagnostic.csv` and `summary_all_recordings.csv`.
+
+Main differences from v1:
+
+- **Formant shift:** Praat's "Change gender", with a fixed random seed.
+- **$f_0$:** log-domain transform of the PitchTier, iterated on both mean and SD; the best pass is kept.
+- **Loudness:** every output is scaled to the same intensity (70 dB).
+- **Spurious $f_0$:** excluded automatically from measurement. The audio is not changed.
+
+See [`IDS_manipulation_v2/README.md`](IDS_manipulation_v2/README.md) for the method, the reasons for each change and the recording guidelines.
+
+### Files
+
+| File | Role |
+| --- | --- |
+| `IDS_manipulation_v2/IDS_manipulation_v2.praat` | Main script (one recording) |
+| `IDS_manipulation_v2/IDS_procedures.praat` | Shared procedures (must stay next to the main script) |
+| `IDS_manipulation_v2/IDS_batch.praat`, `IDS_manipulation_v2/run_batch.sh` | Batch processing of a folder |
+| `IDS_manipulation_v2/tools/IDS_source_diagnostic.praat` | Diagnostic of each source recording |
+
+### Parameters
+
+Levels are set as *k* × the between-speaker SD of female IDS speakers (Hilton et al., 2022):
+
+- **$f_0$ mean:** absolute population targets by default (`pop_geomean_hz` = 257 Hz).
+- **$f_0$ SD:** relative to each recording, with separate High and Low multipliers.
+- **Formants:** relative to each recording.
+
+| Parameter | Default |
+| --- | --- |
+| `k_f0mean` | 2 |
+| `k_f0sd_high` | 1.2 |
+| `k_f0sd_low` | 2 |
+| `k_formant` | 2 |
+| `target_intensity_db` | 70 dB |
+
+The full parameter table is in the [folder README](IDS_manipulation_v2/README.md).
+
+### Usage
+
+```bash
+bash IDS_manipulation_v2/run_batch.sh /path/to/recordings/ /path/to/output/
+```
+
+Requires Praat ≥ 7 in the `PATH`. Praat runs with `--FULL-TRUST` so the scripts can write files.
+
+### Sources
+
+- Population constants (manipulation magnitudes): Hilton, C. B., Moser, C. J., et al. (2022). Acoustic regularities in infant-directed speech and song across cultures. *Nature Human Behaviour*, 6(11), 1545–1556. <https://doi.org/10.1038/s41562-022-01410-x>
+- The formant shift and PSOLA use Praat's built-in commands; no third-party script code.
+
+Developed with the assistance of Claude Code; see the [folder README](IDS_manipulation_v2/README.md).
+
+License: MIT (`SPDX-License-Identifier: MIT`), Copyright (c) 2026 Juan David Leongomez. See [`IDS_manipulation_v2/LICENSE`](IDS_manipulation_v2/LICENSE).
+
+---
+
 ## How to cite
 
 If you use any of these scripts, please cite this repository:
@@ -170,6 +232,7 @@ Most scripts build on earlier work, so please also cite the corresponding source
 | `extract_f0_formants.praat` | Hilton et al. (2022) for the analysis settings; Fitch (1997) if you report formant dispersion |
 | `extract_formants_IDS.praat` | Hilton et al. (2022) |
 | `IDS_manipulation.praat` | Hilton et al. (2022) for the manipulation magnitudes; Corretge (Praat Vocal Toolkit) for the formant-shift procedure |
+| `IDS_manipulation_v2.praat` | Hilton et al. (2022) for the population constants |
 
 Example for a methods section (`syllable-nuclei-with-review.praat`):
 
@@ -187,5 +250,6 @@ Each script carries its own license header because they derive from different up
 | `extract_f0_formants.praat` | [GPL-3.0-or-later](https://www.gnu.org/licenses/gpl-3.0.html) | Original code; analysis settings follow Hilton, Moser et al. (2022) |
 | `extract_formants_IDS.praat` | [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) | Hilton, Moser et al. (2022) via [themusiclab/infant-speech-song](https://github.com/themusiclab/infant-speech-song) |
 | `IDS_manipulation.praat` | [GPL-2.0-or-later](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html) | Original code; formant shift procedure adapted from [Praat Vocal Toolkit](http://www.praatvocaltoolkit.com/) `changeformants.praat` (verify license) |
+| `IDS_manipulation_v2/` (all files) | [MIT](IDS_manipulation_v2/LICENSE) | Original code; population constants from Hilton, Moser et al. (2022) |
 
-> **Note:** `extract_formants_IDS.praat` is released under CC BY-NC-SA 4.0, which restricts **commercial use**. The other scripts are GPL and permit commercial use. These licenses are not mutually compatible, so a single repo-wide license is not applied.
+> **Note:** `extract_formants_IDS.praat` is released under CC BY-NC-SA 4.0, which restricts **commercial use**. The GPL and MIT scripts (all the others) permit commercial use. These licenses are not mutually compatible, so a single repo-wide license is not applied.

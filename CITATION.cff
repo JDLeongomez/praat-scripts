@@ -22,7 +22,7 @@ keywords:
   - formants
   - infant-directed speech
 # Scripts carry different licenses (GPL-3.0-or-later, GPL-2.0-or-later,
-# CC-BY-NC-SA-4.0); see the "Licenses" section of README.md.
+# MIT, CC-BY-NC-SA-4.0); see the "Licenses" section of README.md.
 # After the first release, add:
 # version: "1.0.0"
 # date-released: "2026-MM-DD"
